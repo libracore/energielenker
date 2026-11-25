@@ -251,6 +251,7 @@ def _get_salesline_datas(suchparameter):
         sinv = frappe.get_doc("Sales Invoice", _sinv["sinv"])
         if sinv.billing_type == 'Rechnung':
             loop = 0
+            added_vat = 0
             for lineitem in sinv.items:
                 if not lineitem.get('amount') == 0:
                     data = []
@@ -275,8 +276,12 @@ def _get_salesline_datas(suchparameter):
                     data.append(round(gross_amount, 2))
                     #Gesamtbetrag netto
                     data.append(round(net_amount, 2))
-                    #Steuerbetrag
-                    vat = gross_amount - net_amount
+                    #Steuerbetrag -> If it is the last Pos. of the Invoice, make sure that rounding differences are covered
+                    if lineitem.idx == len(sinv.items):
+                        vat = round(sinv.get('total_taxes_and_charges'), 2) - added_vat
+                    else:
+                        vat = gross_amount - net_amount
+                        added_vat += round(vat, 2)
                     data.append(round(vat, 2))
                     #Menge
                     if lineitem.get('qty').is_integer():
@@ -347,6 +352,7 @@ def _get_salesline_datas(suchparameter):
             datas.append(data)
         if sinv.billing_type == 'Schlussrechnung':
             loop = 0
+            added_vat = 0
             for lineitem in sinv.items:
                 if not lineitem.get('amount') == 0:
                     data = []
