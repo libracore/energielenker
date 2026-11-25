@@ -165,7 +165,7 @@ def _get_salesheader_datas(suchparameter):
     for sinv in sinvs:
         #Get Totals from SR
         rounded_total = sinv.get('rounded_total')
-        net_total = sinv.get('net_total')
+        net_total = round(sinv.get('net_total'), 2)
         total_taxes_and_charges = round(sinv.get('total_taxes_and_charges'), 2)
         cost_center = frappe.get_doc("Cost Center", sinv.cost_center)
         if sinv.project:
