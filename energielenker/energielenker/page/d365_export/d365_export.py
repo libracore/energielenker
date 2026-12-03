@@ -353,6 +353,7 @@ def _get_salesline_datas(suchparameter):
             datas.append(data)
         if sinv.billing_type == 'Schlussrechnung':
             loop = 0
+            added_vat = 0
             for lineitem in sinv.items:
                 if not lineitem.get('amount') == 0:
                     data = []
